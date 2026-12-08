@@ -5,7 +5,6 @@ airgap環境へ持ち込むcontainer image archiveを取得します。
 .DESCRIPTION
 root stackの全profileで参照されるcontainer imageを指定directoryへ`.tar`として保存します。
 registry imageを`crane pull`で取得します。
-OIKBはrepositoryのContainerfileからbuildし、`docker image save`で保存します。
 
 .PARAMETER OutputDir
 READMEで定義した出力treeのbase directoryです。
@@ -20,7 +19,7 @@ root stackに必要なcontainer image archiveを`C:\airgap\docker`へ取得し�
 
 .NOTES
 副作用として指定directoryへfileを作成または上書きします。
-実行にはPowerShellとcraneが必要です。OIKBの取得にはLinux containerをbuildできるDockerも必要です。
+実行にはPowerShellとcraneが必要です。
 #>
 [CmdletBinding()]
 param (
@@ -39,7 +38,6 @@ if (-not $OutputDir) {
 $OutputDirectory = Join-Path ([System.IO.Path]::GetFullPath($OutputDir)) "docker"
 $Platform = "linux/amd64"
 $Overwrite = $true
-$OikbImage = "ghcr.io/open-webui/oikb:0.6.2-patch"
 
 $Registries = @(
     "docker.elastic.co",
@@ -94,7 +92,7 @@ $Packages = @(
     "ghcr.io/open-webui/open-terminal:0.17.22",
     "ghcr.io/open-webui/mcpo:main",
     "ghcr.io/searxng/searxng:2026.8.29-d226b78bc",
-    $OikbImage,
+    "ghcr.io/open-webui/oikb:0.6.2",
     ### 21-dify
     "docker.io/langgenius/dify-api:1.20.0",
     "docker.io/langgenius/dify-web:1.20.0",
@@ -197,9 +195,6 @@ function Get-ImageArchiveName {
 if (-not (Get-Command crane -ErrorAction SilentlyContinue)) {
     throw "crane が見つかりません。https://github.com/google/go-containerregistry を参照して crane をインストールしてください。"
 }
-if (($OikbImage -in $Packages) -and -not (Get-Command docker -ErrorAction SilentlyContinue)) {
-    throw "OIKBのbuildに必要なdockerが見つかりません。"
-}
 
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
 
@@ -211,21 +206,10 @@ foreach ($Image in $Packages) {
         continue
     }
 
-    if ($Image -eq $OikbImage) {
-        $OikbBuildDirectory = Join-Path $PSScriptRoot "../20-owui/oikb"
-        Write-Host "Build $Image"
-        docker build --platform $Platform --tag $Image --file (Join-Path $OikbBuildDirectory "Containerfile") $OikbBuildDirectory
-        if ($LASTEXITCODE -ne 0) {
-            throw "OIKBのbuildに失敗しました: $Image"
-        }
-        docker image save --output $ArchivePath $Image
-    }
-    else {
-        Write-Host "Download $Image"
-        crane pull --platform $Platform $Image $ArchivePath
-    }
+    Write-Host "Download $Image"
+    crane pull --platform $Platform $Image $ArchivePath
 
     if ($LASTEXITCODE -ne 0) {
-        throw "イメージの保存に失敗しました: $Image"
+        throw "ダウンロードに失敗しました: $Image"
     }
 }

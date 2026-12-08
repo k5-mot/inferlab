@@ -467,7 +467,7 @@ services:
         condition: service_healthy
 
   oikb:
-    image: ghcr.io/open-webui/oikb:0.6.2-patch
+    image: local/oikb:0.6.2-patch
     build:
       context: ./oikb
       dockerfile: Containerfile

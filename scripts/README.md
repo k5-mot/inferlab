@@ -280,7 +280,8 @@ scripts/
 ### Download-VSIX.ps1
 ### Download-DockerImages.ps1
 
-- OIKBは`20-owui/oikb/Containerfile`からLinux amd64向けにbuildし、Composeと同じタグのarchiveを保存する。この処理にはDockerが必要。
+- すべてのimageを`crane pull`で取得し、build処理は行わない。
+- OIKBはbase imageの`ghcr.io/open-webui/oikb`だけを取得する。patch適用済みのcustom imageは、閉域環境で`20-owui/oikb/Containerfile`からbuildする。
 
 ### Download-LibreTranslate.ps1
 
