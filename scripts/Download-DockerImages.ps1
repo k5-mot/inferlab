@@ -73,7 +73,7 @@ $Packages = @(
     "ghcr.io/openclaw/openclaw:2026.11.7-browser",
     "ghcr.io/zeroclaw-labs/zeroclaw:v0.9.0",
     ### 11-rag
-    "quay.io/docling-project/docling-serve-cpu:v1.39.0",
+    "quay.io/docling-project/docling-serve-cpu:v1.41.0",
     # "quay.io/docling-project/docling-serve:v1.31.0",
     "docker.io/qdrant/qdrant:v1.20.2",
     ### 12-registry
@@ -88,11 +88,11 @@ $Packages = @(
     ### 13-translate
     "docker.io/libretranslate/libretranslate:v1.9.6",
     ### 20-owui
-    "ghcr.io/open-webui/open-webui:v0.13.4",
+    "ghcr.io/open-webui/open-webui:v0.14.0",
     "ghcr.io/open-webui/open-terminal:0.17.22",
     "ghcr.io/open-webui/mcpo:main",
     "ghcr.io/searxng/searxng:2026.8.29-d226b78bc",
-    "ghcr.io/open-webui/oikb:0.6.0-patch",
+    "ghcr.io/open-webui/oikb:0.6.2",
     ### 21-dify
     "docker.io/langgenius/dify-api:1.20.0",
     "docker.io/langgenius/dify-web:1.20.0",

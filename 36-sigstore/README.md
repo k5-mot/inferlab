@@ -125,7 +125,7 @@ CT log volumeは削除しないため、再度最終MVPへ切り替えると同�
 
 ## GitLab CIでの署名と検証
 
-[examples/gitlab-ci.yml](examples/gitlab-ci.yml)を対象projectの`.gitlab-ci.yml`として配置する。
+[examples/gitlab-ci.yml](https://github.com/k5-mot/inferlab/blob/main/36-sigstore/examples/gitlab-ci.yml)を対象projectの`.gitlab-ci.yml`として配置する。
 
 - `id_tokens`で`aud: sigstore`のID tokenを発行し、cosignへ渡す。
 - 通常のcosign imageにはshellがないため、jobではshell付きの`cosign:v3.1.4-dev` imageを使用する。

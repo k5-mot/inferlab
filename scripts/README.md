@@ -196,6 +196,7 @@ scripts/
 │  ├── docling-project--TableFormerV2/
 │  ├── docling-project--DocumentFigureClassifier-v2.5/
 │  ├── ibm-granite--granite-docling-258M/
+│  ├── ibm-granite--granite-docling-v2-500m/
 │  ├── HuggingFaceTB--SmolVLM-256M-Instruct/
 │  ├── docling-project--CodeFormulaV2/
 │  └── tesseract/
@@ -278,6 +279,10 @@ scripts/
 
 ### Download-VSIX.ps1
 ### Download-DockerImages.ps1
+
+- すべてのimageを`crane pull`で取得し、build処理は行わない。
+- OIKBはbase imageの`ghcr.io/open-webui/oikb`だけを取得する。patch適用済みのcustom imageは、閉域環境で`20-owui/oikb/Containerfile`からbuildする。
+
 ### Download-LibreTranslate.ps1
 
 - 英語・日本語のArgos Translate modelとMiniSBD modelをHTTPで取得する.

@@ -127,7 +127,7 @@ def _patch_source(source: str) -> str:
     initialization_before = """    global _history, _entries
 
     from oikb.logging import configure_logging
-    configure_logging(log_format=log_format)
+    configure_logging(log_format=log_format, log_level=log_level)
 
     from oikb.kb_sync import group_entries_by_kb
     from oikb.config import source_status_keys
@@ -141,7 +141,7 @@ def _patch_source(source: str) -> str:
     initialization_after = """    global _history, _entries, _scheduler_state
 
     from oikb.logging import configure_logging
-    configure_logging(log_format=log_format)
+    configure_logging(log_format=log_format, log_level=log_level)
 
     from oikb.kb_sync import group_entries_by_kb
     from oikb.config import source_status_keys

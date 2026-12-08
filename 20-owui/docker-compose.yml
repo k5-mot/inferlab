@@ -21,7 +21,7 @@ x-external-dns-stabilizer: &external-dns-stabilizer
 services:
   open-webui:
     <<: *external-dns-stabilizer
-    image: ghcr.io/open-webui/open-webui:v0.13.4
+    image: ghcr.io/open-webui/open-webui:v0.14.0
     container_name: ${STACK_NAME}-open-webui
     restart: unless-stopped
     profiles:
@@ -209,6 +209,8 @@ services:
       DOCLING_SERVER_URL: http://docling:5001
       DOCLING_API_KEY: ${DOCLING_SERVE_API_KEY:-sk-docling-serve-api-key}
       DOCLING_PDF_BATCH_PAGES: ${DOCLING_PDF_BATCH_PAGES:-100}
+      # 大きなPDFの変換では従来どおりDoclingの処理完了を待つ。
+      DOCLING_API_TIMEOUT: ${DOCLING_API_TIMEOUT:-0}
       DOCLING_PARAMS: >-
         {
           "to_formats": [ "md" ],
@@ -465,7 +467,7 @@ services:
         condition: service_healthy
 
   oikb:
-    image: ghcr.io/open-webui/oikb:0.6.0-patch
+    image: local/oikb:0.6.2-patch
     build:
       context: ./oikb
       dockerfile: Containerfile

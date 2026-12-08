@@ -51,6 +51,7 @@ $Packages = @(
     [pscustomobject]@{ Type = "hfrepo"; Name = "docling-project/TableFormerV2"; Revision = "main" },
     [pscustomobject]@{ Type = "hfrepo"; Name = "docling-project/DocumentFigureClassifier-v2.5"; Revision = "main" },
     [pscustomobject]@{ Type = "hfrepo"; Name = "ibm-granite/granite-docling-258M"; Revision = "main" },
+    [pscustomobject]@{ Type = "hfrepo"; Name = "ibm-granite/granite-docling-v2-500m"; Revision = "main" },
     [pscustomobject]@{ Type = "hfrepo"; Name = "HuggingFaceTB/SmolVLM-256M-Instruct"; Revision = "main" },
     [pscustomobject]@{ Type = "hfrepo"; Name = "docling-project/CodeFormulaV2"; Revision = "main" },
     [pscustomobject]@{ Type = "tessdata"; Name = "eng.traineddata"; Sha256 = "8280aed0782fe27257a68ea10fe7ef324ca0f8d85bd2fd145d1c2b560bcb66ba" },
