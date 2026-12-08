@@ -196,6 +196,7 @@ scripts/
 │  ├── docling-project--TableFormerV2/
 │  ├── docling-project--DocumentFigureClassifier-v2.5/
 │  ├── ibm-granite--granite-docling-258M/
+│  ├── ibm-granite--granite-docling-v2-500m/
 │  ├── HuggingFaceTB--SmolVLM-256M-Instruct/
 │  ├── docling-project--CodeFormulaV2/
 │  └── tesseract/
@@ -278,6 +279,9 @@ scripts/
 
 ### Download-VSIX.ps1
 ### Download-DockerImages.ps1
+
+- OIKBは`20-owui/oikb/Containerfile`からLinux amd64向けにbuildし、Composeと同じタグのarchiveを保存する。この処理にはDockerが必要。
+
 ### Download-LibreTranslate.ps1
 
 - 英語・日本語のArgos Translate modelとMiniSBD modelをHTTPで取得する.

@@ -1,6 +1,6 @@
 # OIKB custom image
 
-このcustom imageは、OIKB 0.6.0のfile uploadを1件ずつ完了させる。ルートのComposeは`20-owui/oikb`をbuild contextとして使用する。
+このcustom imageは、OIKB 0.6.2のfile uploadを1件ずつ完了させる。ルートのComposeは`20-owui/oikb`をbuild contextとして使用する。
 
 各fileでは、次の処理を完了してから次のfileへ進む。
 
@@ -24,13 +24,13 @@ sudo docker compose --env-file .env --profile owui --profile nextcloud build oik
 
 期待結果:
 
-- base imageのOIKB 0.6.0へ3つのpatchが適用される。
+- base imageのOIKB 0.6.2へ3つのpatchが適用される。
 - `patch-openwebui-sequential-registration.py`がerrorなく終了する。
 - dry-run responseが未同期fileのactionとpathを返す。
 
 失敗条件:
 
-- OIKB 0.4.0のsourceとpatch対象が一致せず、buildが終了code 1になる。
+- base imageのsourceとpatch対象が一致せず、buildが終了code 1になる。
 - base imageまたはPython dependencyを取得できない。
 
 ## 起動
@@ -89,12 +89,11 @@ file名はHTML escapeして表示する。directory pathは公開せず、dry-ru
 
 ## Rollback
 
+Compose、Containerfile、patchを戻す版にそろえてから、repository rootで実行する。
+
 ```bash
-# 既存OIKBのContainerfileを同じlocal tagへbuildする。
-sudo docker build \
-  -t ghcr.io/open-webui/oikb:0.6.0-patch \
-  -f 20-owui/oikb/Containerfile \
-  20-owui/oikb
+# 戻す版のComposeが指定するtagへcustom imageをbuildする。
+sudo docker compose --env-file .env --profile owui --profile nextcloud build oikb
 
 # build済みの既存OIKB imageでserviceを再作成する。
 sudo docker compose --env-file .env \
@@ -112,6 +111,6 @@ sudo docker compose --env-file .env \
 
 ## References
 
-- [OIKB v0.6.0 client](https://github.com/open-webui/oikb/blob/v0.6.0/src/oikb/client.py)
-- [Open WebUI v0.13.4 file API](https://github.com/open-webui/open-webui/blob/v0.13.4/backend/open_webui/routers/files.py)
-- [Open WebUI v0.13.4 Knowledge API](https://github.com/open-webui/open-webui/blob/v0.13.4/backend/open_webui/routers/knowledge.py)
+- [OIKB v0.6.2 client](https://github.com/open-webui/oikb/blob/v0.6.2/src/oikb/client.py)
+- [Open WebUI v0.14.0 file API](https://github.com/open-webui/open-webui/blob/v0.14.0/backend/open_webui/routers/files.py)
+- [Open WebUI v0.14.0 Knowledge API](https://github.com/open-webui/open-webui/blob/v0.14.0/backend/open_webui/routers/knowledge.py)

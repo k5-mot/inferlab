@@ -11,8 +11,10 @@ QdrantはhostのTCP port `31101`でAPIを公開し、`QDRANT_API_KEY`による�
 
 Doclingはhost上の次の資材をread-onlyで利用する。
 
-- `/srv/docling/`: `docling-tools models download`で取得したmodelと、`docling-tools models download-hf-repo`で取得したHugging Face repository。
+- `/srv/docling/`: `Download-Docling.ps1`で取得したHugging Faceのmodel repository。
 - `/srv/docling/tesseract/`: 英語・日本語のTesseract traineddata。
+
+Docling Serve v1.41.0の既定VLMはGranite Docling v2 500Mである。旧Granite Docling 258Mはコード・数式処理用、SmolVLMは画像説明用として引き続き取得する。
 
 オンライン端末のrepository rootで実行する。
 
@@ -23,14 +25,13 @@ Doclingはhost上の次の資材をread-onlyで利用する。
 
 期待結果:
 
-- `layout`、`tableformer`、`tableformerv2`、`picture_classifier`、`granitedocling`、`smolvlm`、`code_formula`の取得が成功する。
-- `out/docling/`直下に`docling-project--docling-layout-heron`、`docling-project--docling-layout-heron-101`、`docling-project--DocumentFigureClassifier-v2.5`、`docling-project--CodeFormulaV2`が作成される。
+- `out/docling/`直下にレイアウト、表、画像分類、コード・数式用のmodel directoryと、Docling Serve v1.41.0の既定VLM用の`ibm-granite--granite-docling-v2-500m`が作成される。
 - `out/docling/tesseract/`に`eng`、`jpn`、`jpn_vert`、`osd`、`script/Japanese`、`script/Japanese_vert`のtraineddataが作成される。
 - traineddataのSHA-256検証が成功する。
 
 失敗条件:
 
-- `uvx`を利用できない、またはuvx経由の`models download`または`models download-hf-repo`実行に失敗する。
+- `hf`を利用できない、またはHugging Faceからmodelを取得できない。
 - traineddataのdownloadまたはSHA-256検証に失敗する。
 - airgap serverへ資材を転送した後、bind mount元のdirectoryまたはfileが不足する。
 
@@ -128,8 +129,8 @@ sudo docker compose --env-file .env --profile rag down
 
 ## References
 
-- [uv: Using tools](https://docs.astral.sh/uv/guides/tools/)
-- [Docling Serve](https://github.com/docling-project/docling-serve)
+- [Docling Serve v1.41.0](https://github.com/docling-project/docling-serve/releases/tag/v1.41.0)
+- [Docling Serve v1.41.0の既定モデル設定](https://github.com/docling-project/docling-serve/blob/v1.41.0/docling_serve/settings.py)
 - [Docling model prefetching and offline usage](https://docling-project.github.io/docling/usage/advanced_options/#model-prefetching-and-offline-usage)
 - [Docling CLI reference](https://github.com/docling-project/docling/blob/main/docs/reference/cli.md#docling-tools-models)
 - [Docling model catalog](https://github.com/docling-project/docling/blob/main/docs/usage/model_catalog.md)

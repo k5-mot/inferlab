@@ -1107,16 +1107,17 @@ class OpenWebUiDoclingPatchTest(unittest.TestCase):
     """Open WebUIのDocling向けPDF分割patchを検証する。"""
 
     UPSTREAM_LOADER_SOURCE = """class DoclingLoader:
-    def __init__(self, url, api_key=None, file_path=None, mime_type=None, params=None):
+    def __init__(self, url, api_key=None, file_path=None, mime_type=None, params=None, timeout=300):
         self.url = url
         self.api_key = api_key
         self.file_path = file_path
         self.mime_type = mime_type
         self.params = params or {}
+        self.timeout = timeout
 
     def load(self):
         response = requests.post(
-            f'{self.url}/v1/convert/file',
+            f'{self.url}/v1/convert/file/async',
             data={
                 'md_page_break_placeholder': '\\f',
                 'to_formats': ['md', 'json'],
@@ -1139,7 +1140,7 @@ class Loader:
 """
 
     def test_large_pdf_is_sent_in_page_batches(self) -> None:
-        """1001ページのPDFを100ページ単位で逐次送信する。
+        """1001ページのPDFを分割し、全リクエストに同じtimeoutを使う。
 
         Args:
             なし。
@@ -1186,21 +1187,28 @@ class Loader:
             pdf_file.write(b"%PDF-original")
             pdf_file.flush()
             exec(patched, namespace)
-            base_load = Mock(
-                side_effect=[
-                    [SimpleNamespace(metadata={"page": page}) for page in range(size)]
-                    for size in [100] * 10 + [1]
-                ]
-            )
-            namespace["_InferlabBaseDoclingLoader"].load = base_load
             loader = namespace["DoclingLoader"](
                 "http://docling",
                 file_path=pdf_file.name,
                 mime_type="application/pdf",
+                timeout=None,
             )
-            documents = loader.load()
+            with patch.object(
+                namespace["_InferlabBaseDoclingLoader"],
+                "load",
+                autospec=True,
+                side_effect=[
+                    [SimpleNamespace(metadata={"page": page}) for page in range(size)]
+                    for size in [100] * 10 + [1]
+                ],
+            ) as base_load:
+                documents = loader.load()
 
         self.assertEqual(base_load.call_count, 11)
+        self.assertEqual(
+            [item.args[0].timeout for item in base_load.call_args_list],
+            [None] * 11,
+        )
         self.assertEqual(fake_pypdf.PdfWriter.call_count, 11)
         self.assertEqual(
             [item.args[0] for item in writer.add_page.call_args_list],

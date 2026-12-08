@@ -86,6 +86,7 @@ DOCLING_LOADER = r'''class DoclingLoader(_InferlabBaseDoclingLoader):
                         file_path=part_file.name,
                         mime_type='application/pdf',
                         params=self.params,
+                        timeout=self.timeout,
                     )
                     for document in part_loader.load():
                         document.metadata['page'] = (
@@ -147,7 +148,7 @@ def patch_source(source: str) -> str:
         PDF分割対応のDoclingLoaderを含むsource code。
 
     Raises:
-        RuntimeError: 想定したv0.13.4のLoaderが存在しない場合。
+        RuntimeError: 想定したv0.14.0のLoaderが存在しない場合。
     """
     if PATCH_MARKER in source:
         return source
@@ -159,7 +160,8 @@ def patch_source(source: str) -> str:
 
     original_class = source[class_start:class_end]
     required_fragments = (
-        "/v1/convert/file",
+        "/v1/convert/file/async",
+        "self.timeout = timeout",
         "md_page_break_placeholder",
         "'to_formats': ['md', 'json']",
         "conversion_status in ['failure', 'skipped']",
