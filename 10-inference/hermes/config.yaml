@@ -2,12 +2,12 @@ model:
   # provider: openai-codex
   # default: gpt-5.5
   provider: custom:litellm
-  default: google/gemma4:31b
+  default: auto-router
 providers:
   litellm:
     api: http://litellm:4000/v1
     key_env: LITELLM_MASTER_KEY
-    default_model: google/gemma4:31b
+    default_model: auto-router
     transport: chat_completions
 fallback_providers:
   - provider: custom:litellm

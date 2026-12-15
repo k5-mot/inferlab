@@ -15,6 +15,9 @@ router_settings:
   max_fallbacks: 5
   allowed_fails: 2
   cooldown_time: 30
+  # 会話IDを渡せるクライアントでは、ツール呼び出しの途中で配信先が変わるのを抑える。
+  model_group_affinity_config:
+    auto-router: [session_affinity]
 
 model_list:
 
@@ -49,22 +52,28 @@ model_list:
       api_key: os.environ/OPENROUTER_API_KEY
       tags: ["openrouter", "foundation"]
       weight: 1
+      order: 2
     model_info:
       supports_function_calling: true
       supports_parallel_function_calling: false
       input_cost_per_token:  0.00000009 # $0.09 / M tokens
       output_cost_per_token: 0.00000034 # $0.34 / M tokens
-  - model_name: openai/gpt-oss:20b
-    litellm_params:
-      model: openrouter/openai/gpt-oss-20b:free
+  - model_name: meta/muse-ember-1.1:free
+    litellm_params: &muse_ember_params
+      model: openrouter/meta/muse-ember-1.1:free
       api_key: os.environ/OPENROUTER_API_KEY
       tags: ["openrouter", "foundation"]
       weight: 1
-    model_info:
+    model_info: &muse_ember_info
+      mode: chat
+      max_input_tokens: 1048576
+      max_output_tokens: 524288
       supports_function_calling: true
       supports_parallel_function_calling: false
-      input_cost_per_token:  0.00000002 # $0.02 / M tokens
-      output_cost_per_token: 0.00000010 # $0.10 / M tokens
+      supports_vision: true
+      input_cost_per_token: 0.0
+      output_cost_per_token: 0.0
+
   ### Google AI Studio
   - model_name: google/gemma4:31b
     litellm_params:
@@ -72,11 +81,18 @@ model_list:
       api_key: os.environ/GEMINI_API_KEY
       tags: ["gemini", "foundation"]
       weight: 1
+      order: 1
     model_info:
       supports_function_calling: true
       supports_parallel_function_calling: false
       input_cost_per_token:  0.00000009 # $0.09 / M tokens
       output_cost_per_token: 0.00000034 # $0.34 / M tokens
+  - model_name: google/gemini-4-hydrogen
+    litellm_params: &gemini_hydrogen_params
+      model: gemini/gemini-4-hydrogen
+      api_key: os.environ/GEMINI_API_KEY
+      tags: ["gemini", "foundation"]
+      weight: 1
 
   ### Groq Cloud
   - model_name: openai/gpt-oss:20b
@@ -85,11 +101,18 @@ model_list:
       api_key: os.environ/GROQ_API_KEY
       tags: ["groq", "foundation"]
       weight: 1
+      order: 1
     model_info:
       supports_function_calling: true
       supports_parallel_function_calling: false
       input_cost_per_token:  0.00000002 # $0.02 / M tokens
       output_cost_per_token: 0.00000010 # $0.10 / M tokens
+  - model_name: qwen/qwen3.8-27b
+    litellm_params: &groq_qwen_params
+      model: groq/qwen/qwen3.8-27b
+      api_key: os.environ/GROQ_API_KEY
+      tags: ["groq", "foundation"]
+      weight: 1
 
   ### Cloudflare Workers AI
   - model_name: openai/gpt-oss:20b
@@ -98,11 +121,30 @@ model_list:
       api_key: os.environ/CLOUDFLARE_API_KEY
       tags: ["cloudflare", "foundation"]
       weight: 1
+      order: 2
     model_info:
       supports_function_calling: true
       supports_parallel_function_calling: false
       input_cost_per_token:  0.00000002 # $0.02 / M tokens
       output_cost_per_token: 0.00000010 # $0.10 / M tokens
+
+  # 配信先を分散しながら、個別のIDでも比較や疎通確認ができるようにする。
+  - model_name: auto-router
+    litellm_params:
+      <<: *gemini_hydrogen_params
+    model_info: &auto_router_limits
+      max_input_tokens: 131072
+      max_output_tokens: 16384
+  - model_name: auto-router
+    litellm_params:
+      <<: *muse_ember_params
+    model_info:
+      <<: [*auto_router_limits, *muse_ember_info]
+  - model_name: auto-router
+    litellm_params:
+      <<: *groq_qwen_params
+    model_info:
+      <<: *auto_router_limits
 
   ### TEI; HuggingFace Text Embedding Inference
   # - model_name: cl-nagoya/ruri-v3:310m

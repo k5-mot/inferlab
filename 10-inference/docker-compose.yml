@@ -604,7 +604,7 @@ services:
       ZEROCLAW_gateway__check_updates: "false"
       ZEROCLAW_providers__models__litellm__default__uri: http://litellm:4000/v1
       ZEROCLAW_providers__models__litellm__default__api_key: ${LITELLM_MASTER_KEY:-sk-litellm-master-key}
-      ZEROCLAW_providers__models__litellm__default__model: google/gemma4:31b
+      ZEROCLAW_providers__models__litellm__default__model: auto-router
       # rate limit時はprovider alias単位でcooldownするため、fallback modelは別aliasに分ける。
       ZEROCLAW_providers__models__litellm__default__fallback: '["litellm.gptoss"]'
       ZEROCLAW_providers__models__litellm__default__extra_headers__langfuse_trace_name: ZeroClaw
