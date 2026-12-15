@@ -177,7 +177,7 @@ def _forget_sender(**kwargs: Any) -> None:
 
 
 def _inject_langfuse_headers(**kwargs: Any) -> dict[str, Any]:
-    """Hermesの実行時IDをLiteLLM向けLangfuseヘッダーへ変換する。
+    """Hermesの実行時IDをLiteLLMのルーティングと観測に渡す。
 
     Args:
         **kwargs: Hermesのllm_request middlewareから渡されるrequestと
@@ -198,8 +198,9 @@ def _inject_langfuse_headers(**kwargs: Any) -> dict[str, Any]:
     turn_id = kwargs.get("turn_id")
     api_request_id = kwargs.get("api_request_id")
 
-    # HermesのsessionはLangfuseのsessionとして束ねる。
+    # 同じ会話のツール履歴を維持できるよう、LiteLLMにも会話IDを渡す。
     if session_id is not None:
+        headers["x-litellm-session-id"] = str(session_id)
         headers["langfuse_session_id"] = str(session_id)
 
     # HermesのturnはLangfuseのtraceとして扱う。

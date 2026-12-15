@@ -15,6 +15,20 @@ LiteLLM、TEI、Hermes-Agent、OpenClaw、ZeroClaw、Kokoroをまとめた推論
 | `zeroclaw-init` | `zeroclaw-data` volumeにworkspace directoryを作成し、`zeroclaw/config.toml`の版番号が変わった場合だけ基底設定を配置する。所有者はZeroClawの実行user (uid `65534`) へ合わせる。 |
 | `zeroclaw` | 公式imageでdashboardとDiscord channelを起動する。設定は環境変数で注入し、modelをLiteLLMへ向け、Langfuseへの送信はLiteLLMに集約する。 |
 
+## LiteLLMのチャットモデル
+
+Hermes-Agent、OpenClaw、ZeroClaw、Open WebUIの既定チャットは`auto-router`を参照する。LiteLLMは下記の配信先を同じ重みで選び、429などのエラー時には同じグループの他の配信先を試す。Hermes-AgentとOpen WebUIは会話IDを渡し、LiteLLMは配信先が利用可能な間、同じ会話を引き続きその配信先へ送る。
+
+| 配信先 | 個別に指定できるモデルID | 必要な環境変数 |
+| --- | --- | --- |
+| Google AI Studio | `google/gemini-4-hydrogen` | `GEMINI_API_KEY` |
+| OpenRouter | `meta/muse-ember-1.1:free` | `OPENROUTER_API_KEY` |
+| Groq | `qwen/qwen3.8-27b` | `GROQ_API_KEY` |
+
+`google/gemma4:31b`はGoogle AI Studioを優先し、OpenRouterの無料配信先へ切り替えられる。`openai/gpt-oss:20b`はGroqを優先し、Cloudflare Workers AIを予備にする。Cloudflareには`CLOUDFLARE_ACCOUNT_ID`と`CLOUDFLARE_API_KEY`を設定する。Google、Groq、Cloudflareは無料プランのアカウントまたはプロジェクトの認証情報を使う。LM Studioで推論する場合は`google/gemma4:12b`または`prism-ml/bonsai-27b`を指定する。
+
+クライアントの既定チャットを切り戻す場合は`google/gemma4:31b`を指定する。OpenClawではprovider名を含む`litellm/google/gemma4:31b`を指定する。
+
 ## OpenClaw構成
 
 OpenClawは`ghcr.io/openclaw/openclaw`の公式imageを直接使用する。`openclaw-init`はrepository管理の`openclaw/openclaw.json`を、Doctorがschema migrationを書き戻せる`/home/node/.openclaw/openclaw.managed.json`へ複製する。設定のauthoritative sourceはrepositoryとし、Doctorが追加したschema変更はrepository側へ反映する。version更新は[OpenClaw migration manual](../docs/manual/migration/OPENCLAW.md)に従う。
@@ -86,11 +100,11 @@ dashboardはgatewayのpairingで認証する。初回接続時は、container lo
 sudo docker compose --env-file .env --profile zeroclaw logs zeroclaw | grep -i pair
 ```
 
-モデルはZeroClawからLiteLLMへ集約する。`litellm.default` providerで`google/gemma4:31b`を既定とし、失敗時は`litellm.gptoss` providerの`openai/gpt-oss:20b`へfallbackする。ZeroClawはrate limit時にprovider alias単位でcooldownするため、fallback modelは別aliasとして定義する。
+モデルはZeroClawからLiteLLMへ集約する。`litellm.default` providerで`auto-router`を既定とし、失敗時は`litellm.gptoss` providerの`openai/gpt-oss:20b`へfallbackする。ZeroClawはrate limit時にprovider alias単位でcooldownするため、fallback modelは別aliasとして定義する。
 
 | Model ID | 用途 | 接続先 |
 | --- | --- | --- |
-| `google/gemma4:31b` | 既定model | `http://litellm:4000/v1` |
+| `auto-router` | 既定model | `http://litellm:4000/v1` |
 | `openai/gpt-oss:20b` | fallback model (`litellm.gptoss`) | `http://litellm:4000/v1` |
 
 providerのAPI keyには`.env`の`LITELLM_MASTER_KEY`を使う。ZeroClaw由来のrequestへ`ZeroClaw` trace名と`zeroclaw` tagを付けるため、LiteLLMの`langfuse_otel` callbackからLangfuse上で識別できる。
@@ -199,3 +213,4 @@ curl -fsS "http://${PUBLIC_HOST:-localhost}:31000/health/readiness" >/dev/null
 - [OpenClaw Docker](https://docs.openclaw.ai/install/docker)
 - [OpenClaw Configuration](https://docs.openclaw.ai/gateway/configuration)
 - [OpenClaw Discord](https://docs.openclaw.ai/channels/discord)
+- [LiteLLMの負荷分散とセッション固定](https://docs.litellm.ai/docs/routing)
