@@ -21,9 +21,11 @@ Hermes-Agent、OpenClaw、ZeroClaw、Open WebUIの既定チャットは`auto-rou
 
 | 配信先 | 個別に指定できるモデルID | 必要な環境変数 |
 | --- | --- | --- |
-| Google AI Studio | `google/gemini-4-hydrogen` | `GEMINI_API_KEY` |
-| OpenRouter | `meta/muse-ember-1.1:free` | `OPENROUTER_API_KEY` |
+| Google AI Studio | `google/gemini-3.5-flash-lite` | `GEMINI_API_KEY` |
 | Groq | `qwen/qwen3.8-27b` | `GROQ_API_KEY` |
+| Cloudflare Workers AI | `google/gemma4:26b-a4b` | `CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_KEY` |
+
+`google/gemini-4-hydrogen`と`meta/muse-ember-1.1:free`は個別に指定できる。
 
 `google/gemma4:31b`はGoogle AI Studioを優先し、OpenRouterの無料配信先へ切り替えられる。`openai/gpt-oss:20b`はGroqを優先し、Cloudflare Workers AIを予備にする。Cloudflareには`CLOUDFLARE_ACCOUNT_ID`と`CLOUDFLARE_API_KEY`を設定する。Google、Groq、Cloudflareは無料プランのアカウントまたはプロジェクトの認証情報を使う。LM Studioで推論する場合は`google/gemma4:12b`または`prism-ml/bonsai-27b`を指定する。
 
