@@ -59,12 +59,12 @@ model_list:
       input_cost_per_token:  0.00000009 # $0.09 / M tokens
       output_cost_per_token: 0.00000034 # $0.34 / M tokens
   - model_name: meta/muse-ember-1.1:free
-    litellm_params: &muse_ember_params
+    litellm_params:
       model: openrouter/meta/muse-ember-1.1:free
       api_key: os.environ/OPENROUTER_API_KEY
       tags: ["openrouter", "foundation"]
       weight: 1
-    model_info: &muse_ember_info
+    model_info:
       mode: chat
       max_input_tokens: 1048576
       max_output_tokens: 524288
@@ -88,8 +88,14 @@ model_list:
       input_cost_per_token:  0.00000009 # $0.09 / M tokens
       output_cost_per_token: 0.00000034 # $0.34 / M tokens
   - model_name: google/gemini-4-hydrogen
-    litellm_params: &gemini_hydrogen_params
+    litellm_params:
       model: gemini/gemini-4-hydrogen
+      api_key: os.environ/GEMINI_API_KEY
+      tags: ["gemini", "foundation"]
+      weight: 1
+  - model_name: google/gemini-3.5-flash-lite
+    litellm_params: &gemini_flash_lite_params
+      model: gemini/gemini-3.5-flash-lite
       api_key: os.environ/GEMINI_API_KEY
       tags: ["gemini", "foundation"]
       weight: 1
@@ -128,23 +134,33 @@ model_list:
       input_cost_per_token:  0.00000002 # $0.02 / M tokens
       output_cost_per_token: 0.00000010 # $0.10 / M tokens
 
-  # 配信先を分散しながら、個別のIDでも比較や疎通確認ができるようにする。
+  - model_name: google/gemma4:26b-a4b
+    litellm_params: &cloudflare_gemma_params
+      model: cloudflare/@cf/google/gemma-4-26b-a4b-it
+      api_key: os.environ/CLOUDFLARE_API_KEY
+      tags: ["cloudflare", "foundation"]
+      weight: 1
+    model_info: &cloudflare_gemma_info
+      supports_function_calling: true
+      supports_vision: true
+
+  # 既定チャットの待ち時間を抑えながら、配信先ごとの利用上限に備えて分散する。
   - model_name: auto-router
     litellm_params:
-      <<: *gemini_hydrogen_params
+      <<: *gemini_flash_lite_params
     model_info: &auto_router_limits
       max_input_tokens: 131072
       max_output_tokens: 16384
   - model_name: auto-router
     litellm_params:
-      <<: *muse_ember_params
-    model_info:
-      <<: [*auto_router_limits, *muse_ember_info]
-  - model_name: auto-router
-    litellm_params:
       <<: *groq_qwen_params
     model_info:
       <<: *auto_router_limits
+  - model_name: auto-router
+    litellm_params:
+      <<: *cloudflare_gemma_params
+    model_info:
+      <<: [*auto_router_limits, *cloudflare_gemma_info]
 
   ### TEI; HuggingFace Text Embedding Inference
   # - model_name: cl-nagoya/ruri-v3:310m
